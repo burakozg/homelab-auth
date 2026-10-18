@@ -165,6 +165,7 @@ valid." As deployed:
 | security-digest, news-digest | `/admin*` and `/run` (`PathPrefix` + exact `Path`) | `/status` — read by the homelab status collector and this fleet's own deploy health-probes |
 | taster-admin | everything except `/healthz` (`Host`, plus an exact `Path` carve-out for the probe) | `/healthz` |
 | governance | everything (`Host` only) — the status, architecture and models pages | — |
+| intake-digest | `/upload` and `/pdfs*` (`Host` + `PathPrefix`), plus a `headers` middleware that adds the app's own admin key *after* the login gate, so the app keeps its `X-API-Key` check on every route and no second login is needed | everything else on the hostname (`/jobs`, `/videos`, `/items`, `/metrics`, `/healthz`): machine callers, protected by the app's own key. The app is **dual-homed** — it keeps its qnet address, which podcast-digest's import, the iOS Shortcut and the status collector use |
 | family_calendar | `admin.html` only, and only when reached via its `family-calendar.servers.zou` route specifically (`Host` + exact `Path`, plus an app-level check in its own `main.py` — see below) | everything else: `mobile.html`, `display.html`, `recipes.html`, and the API they share |
 
 **family_calendar is the one real exception to "Traefik decides everything,"**
@@ -181,8 +182,9 @@ gated hostname. Every other route, including the ones the Inky Frame and the
 family's own phones use, is unaffected.
 
 `taster`'s relay PWA (one bearer key for both daily capture and admin, with no
-clean split) and `video-digest`/`clippings-topics` (no browser admin surface at
-all) were deliberately left out of this project. (taster's separate *admin
+clean split) and `clippings-topics` (no browser admin surface at all) were
+deliberately left out of this project. (`video-digest`, now `intake-digest`, was
+listed here until it gained a browser page, the PDF upload form.) (taster's separate *admin
 console*, `taster-admin`, is gated — see the table.) — see the
 per-project audit that scoped it, not repeated here.
 
