@@ -183,9 +183,9 @@ family's own phones use, is unaffected.
 
 `taster`'s relay PWA (one bearer key for both daily capture and admin, with no
 clean split) and `clippings-topics` (no browser admin surface at all) were
-deliberately left out of this project. (`video-digest`, now `intake-digest`, was
-listed here until it gained a browser page, the PDF upload form.) (taster's separate *admin
-console*, `taster-admin`, is gated — see the table.) — see the
+deliberately left out of this project (taster's separate *admin console*,
+`taster-admin`, is gated — see the table). `intake-digest` was left out too until
+it gained a browser page, the PDF upload form; it is in the table now. See the
 per-project audit that scoped it, not repeated here.
 
 ## Endpoints
