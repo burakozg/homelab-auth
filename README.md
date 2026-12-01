@@ -41,6 +41,20 @@ DNS Server → point it at dnsmasq's address) — set on *every* network your
 devices actually use, not just the one the NAS sits on, and a device usually
 needs a fresh DHCP lease (Wi-Fi off/on) to pick up a changed DNS server.
 
+**Hand out the gateway as the only DNS server, and have it forward the homelab
+domain to dnsmasq.** If dnsmasq is the only resolver handed out, every device
+loses name resolution whenever the container or its host is down (a reboot, a
+recreate, a slow start under load) — not just the gated apps. A public resolver
+as a secondary does not fix that safely: it answers NXDOMAIN for
+`*.<HOMELAB_DOMAIN>`, clients cache that, and an app name fails now and then
+while dnsmasq is healthy. Instead, in the router's DNS policies (UniFi:
+Settings → Policy Table → Create New Policy → DNS → Forward Domain) forward
+`<HOMELAB_DOMAIN>` to dnsmasq's address, set DHCP DNS to Auto (the gateway) on
+every network, and renew leases. Internet lookups no longer depend on dnsmasq;
+only the homelab names do. Keep the gateway's own WAN DNS on public resolvers,
+not on dnsmasq, which forwards everything else to the gateway. Check which
+server a device is really using with `scutil --dns` (macOS) or `nslookup <name>`.
+
 **Why Traefik, not each app doing its own thing**: one place to attach
 `forwardAuth`, one place the DNS wildcard needs to point at, and it already
 existed on this NAS for other routing.
