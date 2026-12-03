@@ -58,6 +58,10 @@ TRAEFIK_LAN_IP="${TRAEFIK_LAN_IP:-10.0.0.4}"
 # enforce the match, only document it.
 HOMELAB_DOMAIN="${HOMELAB_DOMAIN:-home.arpa}"
 
+# More domains dnsmasq should answer with Traefik's address, space-separated:
+# a second domain served in parallel during a move to a new HOMELAB_DOMAIN.
+EXTRA_DOMAINS="${EXTRA_DOMAINS:-}"
+
 PORT=8098
 RENDERED_DNSMASQ_CONF="deploy-out/dnsmasq.conf"
 
@@ -74,6 +78,10 @@ do_render() {
     "s#UPSTREAM_DNS_PLACEHOLDER#${UPSTREAM_DNS}#" \
     "s#HOMELAB_DOMAIN_PLACEHOLDER#${HOMELAB_DOMAIN}#" \
     "s#TRAEFIK_TARGET_PLACEHOLDER#${TRAEFIK_LAN_IP}#"
+  local extra
+  for extra in $EXTRA_DOMAINS; do
+    printf 'address=/%s/%s\n' "$extra" "$TRAEFIK_LAN_IP" >> "$RENDERED_DNSMASQ_CONF"
+  done
 }
 
 do_ship() {
