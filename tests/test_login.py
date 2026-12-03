@@ -70,3 +70,26 @@ def test_logout_clears_the_cookie(client: TestClient) -> None:
     assert "homelab_auth_session=" in set_cookie
     # Clearing sets an empty/expired cookie rather than omitting it.
     assert "homelab_auth_session=\"\"" in set_cookie or "Max-Age=0" in set_cookie
+
+
+def _login_cookie_header(settings) -> str:
+    from homelab_auth import ratelimit
+    from homelab_auth.main import create_app
+
+    ratelimit.reset_throttle()
+    with TestClient(create_app(settings), base_url="http://auth.home.arpa") as c:
+        resp = c.post(
+            "/login",
+            data={"username": TEST_USERNAME, "password": TEST_PASSWORD, "rd": "/"},
+            follow_redirects=False,
+        )
+    ratelimit.reset_throttle()
+    return resp.headers["set-cookie"].lower()
+
+
+def test_session_cookie_is_not_secure_by_default(settings) -> None:
+    assert "secure" not in _login_cookie_header(settings).replace("samesite", "")
+
+
+def test_session_cookie_is_secure_when_enabled(settings) -> None:
+    assert "; secure" in _login_cookie_header(settings.model_copy(update={"cookie_secure": True}))

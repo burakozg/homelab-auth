@@ -90,10 +90,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             domain=settings.cookie_domain,
             httponly=True,
             samesite="lax",
-            # Plain-HTTP LAN traffic by design (matches the per-app API-key
-            # headers this replaces, which were also sent over plain HTTP on
-            # the LAN) — not a regression introduced by this service.
-            secure=False,
+            # Off by default (plain-HTTP LAN); AUTH_COOKIE_SECURE=true once
+            # every app is served over HTTPS.
+            secure=settings.cookie_secure,
         )
 
     @app.get("/healthz")
@@ -152,6 +151,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             key=manager.cookie_name,
             path=COOKIE_PATH,
             domain=settings.cookie_domain,
+            secure=settings.cookie_secure,
         )
         return response
 

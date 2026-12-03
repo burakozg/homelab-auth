@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     #: as the allow-list suffix for the ?rd= post-login redirect target.
     cookie_domain: str = ".home.arpa"
 
+    #: Mark the session cookie Secure, so a browser sends it only over HTTPS.
+    #: Turn on once every app is served over HTTPS: the login would otherwise
+    #: appear to succeed and then not be remembered on a plain-HTTP address.
+    cookie_secure: bool = False
+
     #: Session/cookie lifetime in days. A household convenience tool, not a
     #: high-security SaaS — long-lived by design.
     session_days: int = 30

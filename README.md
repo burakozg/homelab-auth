@@ -102,6 +102,7 @@ the note on `docker-compose.nas.yml`'s `env_file:` for why):
 | `AUTH_USERNAME` | the one admin username | `admin` |
 | `AUTH_PASSWORD_HASH` | bcrypt hash of the admin password — **never the plaintext** | *(empty — login fails closed until set)* |
 | `AUTH_SECRET_KEY` | signs the session JWT/cookie | *(empty — login fails closed until set)* |
+| `AUTH_COOKIE_SECURE` | mark the session cookie `Secure` (browsers send it only over HTTPS); set `true` once every app is served over HTTPS | `false` |
 | `AUTH_COOKIE_DOMAIN` | `Domain=` attribute on the session cookie, e.g. `.home.arpa`, so one login covers every subdomain under it | `.home.arpa` |
 | `AUTH_SESSION_DAYS` | how long a session lasts | `30` |
 | `AUTH_LOGIN_URL` | this service's own absolute origin (e.g. `http://auth.home.arpa`) — required for `/verify`'s redirect to point at the right place | *(empty — see below)* |
@@ -180,7 +181,7 @@ valid." As deployed:
 | taster-admin | everything except `/healthz` (`Host`, plus an exact `Path` carve-out for the probe) | `/healthz` |
 | governance | everything (`Host` only) — the status, architecture and models pages | — |
 | intake-digest | `/upload` and `/pdfs*` (`Host` + `PathPrefix`), plus a `headers` middleware that adds the app's own admin key *after* the login gate, so the app keeps its `X-API-Key` check on every route and no second login is needed | everything else on the hostname (`/jobs`, `/videos`, `/items`, `/metrics`, `/healthz`): machine callers, protected by the app's own key. The app is **dual-homed** — it keeps its qnet address, which podcast-digest's import, the iOS Shortcut and the status collector use |
-| family_calendar | `admin.html` only, and only when reached via its `family-calendar.servers.zou` route specifically (`Host` + exact `Path`, plus an app-level check in its own `main.py` — see below) | everything else: `mobile.html`, `display.html`, `recipes.html`, and the API they share |
+| family_calendar | `admin.html` only, and only when reached via its `family-calendar.homelab.example.com` route specifically (`Host` + exact `Path`, plus an app-level check in its own `main.py` — see below) | everything else: `mobile.html`, `display.html`, `recipes.html`, and the API they share |
 
 **family_calendar is the one real exception to "Traefik decides everything,"**
 for a hardware reason: its physical Inky Frame e-ink display fetches
