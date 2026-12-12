@@ -179,6 +179,7 @@ valid." As deployed:
 | vault-ask | `/admin*` (`PathPrefix`) | `/chat`, `/query`, `/v1/*` — by design, no login for the daily-use chat surface |
 | security-digest, news-digest | `/admin*` and `/run` (`PathPrefix` + exact `Path`) | `/status` — read by the homelab status collector and this fleet's own deploy health-probes |
 | taster-admin | everything except `/healthz` (`Host`, plus an exact `Path` carve-out for the probe) | `/healthz` |
+| storyteller | `/parent*` (`PathPrefix`) | the player and its API — open on the home network by design, a child uses it |
 | governance | everything (`Host` only) — the status, architecture and models pages | — |
 | intake-digest | `/upload` and `/pdfs*` (`Host` + `PathPrefix`), plus a `headers` middleware that adds the app's own admin key *after* the login gate, so the app keeps its `X-API-Key` check on every route and no second login is needed | everything else on the hostname (`/jobs`, `/videos`, `/items`, `/metrics`, `/healthz`): machine callers, protected by the app's own key. The app is **dual-homed** — it keeps its qnet address, which podcast-digest's import, the iOS Shortcut and the status collector use |
 | family_calendar | `admin.html` only, and only when reached via its `family-calendar.homelab.example.com` route specifically (`Host` + exact `Path`, plus an app-level check in its own `main.py` — see below) | everything else: `mobile.html`, `display.html`, `recipes.html`, and the API they share |
